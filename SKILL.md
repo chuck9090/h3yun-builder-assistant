@@ -92,7 +92,7 @@ description: 氚云搭建技能（氚云后台配置与搭建）。当用户要�
 | 提交时校验（如金额不能超预算） | 表单设置 → 提交校验 |
 | 批量导入的字段映射与校验 | 表单设置 → 导入规则 |
 | 打印排版 | 表单设置 → 打印模板 → 立即设置 → `Excel 画布`（现场统一） |
-| 打印模板里“标签+值”要放同一格 | 打印设计器 → 合并单元格 → `其他字段` → `富文本`（见 02 文档 3.6.1） |
+| 打印模板里“标签+值”要放同一格 | 打印设计器 → 合并单元格 → `其他字段` → `富文本`（见 `references/print-template/04-rich-text.md`） |
 | 表单上加自定义按钮（改字段/开链接/跑自动化） | 表单设置 → 功能按钮 |
 | 关联表单的数据选择范围 | 表单设置 → 关联表单管理 |
 | 对外免登录填报 | 表单设置 → 表单外链 |
@@ -100,8 +100,8 @@ description: 氚云搭建技能（氚云后台配置与搭建）。当用户要�
 | 列表列、筛选、看板/日历视图 | 列表设计 |
 | 统计图表 | 仪表盘 |
 | 角色、成员、数据权限 | 系统管理 → 权限管理 |
-| 按客户权限表批量配置角色权限 | 本文件第四章（9 步流程）+ `13-role-permission-templates.md` |
-| 备份、核对、回滚线上权限 | 本文件第四章 + `10-role-permission-api.md` |
+| 按客户权限表批量配置角色权限 | 本文件第四章（9 步流程）+ `references/permission-batch/00-index.md` |
+| 备份、核对、回滚线上权限 | 本文件第四章 + `references/permission-batch/01-api.md` |
 | 部门/人员 | 系统管理 → 组织机构 |
 | 短信、电子签章、第三方连接、AI 能力 | 系统管理 → 插件管理 / AI 能力中心 |
 | 应用成员与发布 | 应用管理 |
@@ -126,14 +126,14 @@ description: 氚云搭建技能（氚云后台配置与搭建）。当用户要�
 9. **退出新增表单会提示"确定退出编辑？"**，选`确定`；若出现"上次有未完成的填写内容，是否继续？"选`放弃`。
 10. **不要顺手改无关配置。** 只改用户要求的那一项；发现其他问题先报告，不擅自修。
 11. **改动前后给用户可核对的定位链**：应用名 / 表单名 / 控件名（或节点名）/ 具体开关。
-12. **自动化里"给目标表单赋值"必须同时检查 `更新数据` 和 `新增数据` 两个 tab。** 两栏是否出现由赋值区右侧的 `无可更新数据时新增` 复选框决定；勾选时只配一栏，会出现「流水已存在时正确、新建时字段为空」。tab 行紧贴 `*主表字段赋值` 标题上方，**滚到赋值列表中部就会把它滚出视口，看起来只有一栏**——这是漏配的高发原因。另外：**勾选该复选框时系统会自动把「更新数据」栏整栏复制到「新增数据」**，所以正确顺序是"先把更新栏配全 → 再勾选 → 核对新增栏"，不要从空栏重配。核验方式：本地 `automation.md` 里 `新增时赋值：` 出现次数 > 0，就必须有对应的新增栏配置；详见 `09-ui-playbook.md` 4.2。
-13. **调整表单字段顺序不要用拖拽**：新版设计器会把拖拽的字段移出「一行多列」容器、变成整行且 `ParentKey` 失效。正确做法是按 `formdesign/load` 的 `designContent` 重建 `FormLayout/ChildControls`（每行 ≤3 个、同步 `ParentKey`）后调 `formdesign/save`；列表列顺序同理走 `view/designer/save`。详见 `09-ui-playbook.md` 2.5、5.1。新增字段时模板只能从本表单取（跨表单同 `Key` 会互相覆盖），关联表单字段要清空 `MappingControls`，新增后还要同步列表视图列。
+12. **自动化里"给目标表单赋值"必须同时检查 `更新数据` 和 `新增数据` 两个 tab。** 两栏是否出现由赋值区右侧的 `无可更新数据时新增` 复选框决定；勾选时只配一栏，会出现「流水已存在时正确、新建时字段为空」。tab 行紧贴 `*主表字段赋值` 标题上方，**滚到赋值列表中部就会把它滚出视口，看起来只有一栏**——这是漏配的高发原因。另外：**勾选该复选框时系统会自动把「更新数据」栏整栏复制到「新增数据」**，所以正确顺序是"先把更新栏配全 → 再勾选 → 核对新增栏"，不要从空栏重配。核验方式：本地自动化规则配置里 `新增时赋值：` 出现次数 > 0，就必须有对应的新增栏配置；详见 `references/automation/10-mapping.md`。
+13. **调整表单字段顺序不要用拖拽**：新版设计器会把拖拽的字段移出「一行多列」容器、变成整行且 `ParentKey` 失效。正确做法是按 `formdesign/load` 的 `designContent` 重建 `FormLayout/ChildControls`（每行 ≤3 个、同步 `ParentKey`）后调 `formdesign/save`；列表列顺序同理走 `view/designer/save`。详见 `references/form-design/03-move-control.md`、`references/list-design/14-column-order.md`。新增字段时模板只能从本表单取（跨表单同 `Key` 会互相覆盖），关联表单字段要清空 `MappingControls`，新增后还要同步列表视图列。
 
 ## 四、角色权限批量配置（专项流程）
 
 **适用**：把客户给的权限表（Excel / Word / 截图 / Markdown）批量落到氚云角色权限；核对、备份、回滚线上权限；排查「按钮点不了 / 表单看不见 / 成员加不进去」。
 
-**不适用**：只问「这个权限在哪配」→ 用第一章 1.3 与 `06-org-permission.md`，不要走本流程。
+**不适用**：只问「这个权限在哪配」→ 用第一章 1.3 与 `references/org-permission/00-index.md`，不要走本流程。
 
 ### 4.1 进入前的确认（触发门禁）
 
@@ -202,31 +202,32 @@ description: 氚云搭建技能（氚云后台配置与搭建）。当用户要�
 
 | 需要什么 | 读哪个 |
 |---|---|
-| 调用具体 API、写注入脚本、REST 兜底 | `references/10-role-permission-api.md` |
-| 判断权限语义、数据范围、操作类型、按钮机制、组织域规则 | `references/11-role-permission-model.md` |
-| 遇到报错、卡住、数据不对 | `references/12-role-permission-pitfalls.md` |
-| 生成作业单 / 诊断 / 交付 / 复核报告 / 提问清单 / 解析脚本 | `references/13-role-permission-templates.md` |
+| 调用具体 API、写注入脚本、REST 兜底 | `references/permission-batch/01-api.md` |
+| 判断权限语义、数据范围、操作类型、按钮机制、组织域规则 | `references/permission-batch/02-model.md` |
+| 遇到报错、卡住、数据不对 | `references/permission-batch/03-pitfalls.md` |
+| 生成作业单 / 诊断 / 交付 / 复核报告 / 提问清单 / 解析脚本 | `references/permission-batch/04-templates.md` |
 
 ## 五、参考文档（按需加载，不要一次全读）
 
 | 文件 | 内容 |
 |---|---|
 | `references/00-source-index.md` | 218 篇官方原文索引（标题 / 链接 / 本地路径），核对原文时查 |
-| `references/01-form-design.md` | 表单设计：全部控件类型、控件属性、表单属性、隐藏条件/默认值/公式/校验 |
-| `references/02-workflow-form-settings.md` | 流程设计（节点、流转、超时、会签、处理人、操作权限）+ 表单设置（字段权限、提交校验、导入规则、详情页、打印、功能按钮、关联表单管理、外链） |
-| `references/03-list-dashboard.md` | 列表设计（筛选、工具栏、7 种视图）+ 仪表盘（图表通用配置、各图表类型、计算字段） |
-| `references/04-automation.md` | 自动化：触发节点（数据/定时/日期字段/自定义）、执行节点（增删改查/通知）、字段赋值说明 |
-| `references/05-recipes.md` | 函数速查（DATE/MID/IF/MOD/YEARS/TODAY/NOW/WEEKDAY/ADDDAY/ADDMONTH/ADDYEAR/CONTAINS/UPPERMONEY…）+ 典型场景配方（自动化/扫码/AI） |
-| `references/06-org-permission.md` | 组织架构、角色权限、自定义数据权限、系统管理、高级数据源 |
-| `references/07-plugins-ai.md` | 插件（第三方连接、电子签章、短信、人脸识别等）与 AI 能力中心（AI识别/生成字段值/AI填单等） |
-| `references/08-app-basics.md` | 氚云术语表、应用管理与发布、新手入门、日常使用（列表/表单/批量导入/流程操作） |
-| `references/09-ui-playbook.md` | 后台页面结构与浏览器操作实战要点（选择器、常见坑、验证清单） |
-| `references/10-role-permission-api.md` | 权限管理页官方 API（应用/角色/成员/权限读写）、备份与指纹脚本、REST 兜底 |
-| `references/11-role-permission-model.md` | 权限模型：三层结构、`scopeType`、标准操作、对象类型、按钮依附、组织域、内置角色 |
-| `references/12-role-permission-pitfalls.md` | 权限配置 22 个高频坑与处置（配错应用、虚拟滚动、假成功、组织域、回读超限等） |
-| `references/13-role-permission-templates.md` | 权限矩阵解析脚本、作业单 / 诊断 / 交付 / 复核报告、按钮清单、提问清单模板 |
+| `references/form-design/00-index.md` | 表单设计：添加/选中/移动/删除控件、默认值、隐藏条件、公式、校验、表单属性、控件说明 |
+| `references/workflow-design/00-index.md` | 流程设计：流程开关、节点、流转、超时、会签、处理人、节点操作权限 |
+| `references/form-settings/00-index.md` | 表单设置：字段权限、提交校验、导入规则、详情页、功能按钮、关联表单管理、外链 |
+| `references/print-template/00-index.md` | 打印模板：新建、打印设计、Excel 画布、富文本、子表循环、保存发布 |
+| `references/list-design/00-index.md` | 列表设计：筛选、分组筛选、工具栏、8 种视图、列顺序、限制 |
+| `references/dashboard/00-index.md` | 仪表盘：图表通用配置、各类图表、计算字段 |
+| `references/automation/00-index.md` | 自动化：触发节点、执行节点、字段赋值、排障 |
+| `references/app-management/00-index.md` | 应用管理：应用配置、应用发布 |
+| `references/org-permission/00-index.md` | 组织机构、角色权限、数据权限、字段/按钮权限 |
+| `references/permission-batch/00-index.md` | 角色权限批量配置（配合本文件第四章） |
+| `references/system/00-index.md` | 系统管理、插件、AI 能力中心、高级数据源 |
+| `references/basics/00-index.md` | 术语、登录、工作台、日常使用、批量导入 |
+| `references/recipes/00-index.md` | 函数速查与典型场景配方 |
+| `references/ui-playbook/00-index.md` | 后台页面结构、常见坑、验证清单 |
 
-## 六、高频函数速查（完整版见 `05-recipes.md`）
+## 六、高频函数速查（完整版见 `references/recipes/01-functions.md`）
 
 写法要点：函数名全大写；字符串用英文双引号；比较用 `==` `!=` `>=` `<=`；多条件用 `AND` / `OR`；数值空值先 `ISNULL(字段)` 兜底；子表字段写 `子表.字段`。
 
@@ -249,7 +250,7 @@ description: 氚云搭建技能（氚云后台配置与搭建）。当用户要�
 
 ## 七、文档缺口与以实操为准的部分
 
-官方文档在以下方面描述不足，遇到时以 `09-ui-playbook.md` 的实战结论为准，并在动手前用页面回读确认：
+官方文档在以下方面描述不足，遇到时以 `references/ui-playbook/` 的实战结论为准，并在动手前用页面回读确认：
 
 1. **隐藏条件的字段引用方式**：文档示例直接写字段名，实际编辑器要求点击左侧字段列表插入，生成 `{字段}` token；手打无效。
 2. **表单设计器控件属性没有"必填"**：必填在字段权限/节点操作权限，文档分散在《字段权限》《发起节点》两处。
@@ -257,9 +258,9 @@ description: 氚云搭建技能（氚云后台配置与搭建）。当用户要�
 4. **保存按钮位置随页面不同**：表单设计器在右上导航条，流程设计器是顶部蓝条内的 `保存`（`.btnSave`），且页面另有"帮助"图标，容易点错。
 5. **文档中的公式示例偶有括号缺失**（如 DATE 示例），照抄时必须补齐括号。
 6. **界面入口会随版本变化**：例如打印模板已从"新建 > 自定义模板"改为 `打印模板 > 立即设置 > Excel 画布/空白画布`（现场统一用 Excel 画布）。遇到文档入口与界面不一致时，**以现场界面为准**，并回写本技能。
-7. **打印模板排版：用「富文本」解决"标签+字段同格"**。从左侧拖入的字段控件默认占 2 个单元格（字段名 + 字段值），做「出库编号：MD-2026-11-0080」这类标签与值同行时会被迫拆列、列宽被绑死。正确做法是：先**合并单元格**，再从 `其他字段` → `富文本` 拖入，在 `富文本编辑` 里手写标签文字 + 点击右侧业务字段插入占位符（如 `出库编号：{领料单号}`），一个格子即可承载文字与多个字段。详见 `02-workflow-form-settings.md` 的 3.6.1。
-8. **富文本要双击才打开编辑弹窗**。单击/双击必须用完整鼠标事件序列（单击无效）；编辑区是 `.print-designer-richText-box_left_content`，批量写入直接设 `innerHTML` + 派发 `input` 再点「确定」最稳（键盘事件常进不了 iframe）。打印设计器整体在 `iframe.print-iframe` 内，页面坐标 = iframe 内坐标 + 偏移（常见 y≈48）。保存接口为 `/v1/toolkit/excelprint/template/update`（`content` 是 JSON 字符串），发布接口参数是 `templateCode`。**子表循环区不要用接口硬造**，容易错位/NaN，应在设计器里拖「子表」生成。详见 `02-workflow-form-settings.md` 的 3.6.2。
-9. **自动化赋值区的 `更新数据` / `新增数据` 是两个独立 tab**。文档只写"更新时赋值/新增时赋值"，没说它们在界面上是两栏、且默认可能只显示一栏。判据是赋值区右侧的 `无可更新数据时新增` 复选框。tab 行紧贴在 `*主表字段赋值` 标题上方，滚到赋值列表中部就会滚出视口——**"只看到一栏"往往不是没有新增栏，而是没滚到能看见 tab 的位置**。改完务必回读两栏。详见 `09-ui-playbook.md` 4.2。
+7. **打印模板排版：用「富文本」解决"标签+字段同格"**。从左侧拖入的字段控件默认占 2 个单元格（字段名 + 字段值），做「出库编号：MD-2026-11-0080」这类标签与值同行时会被迫拆列、列宽被绑死。正确做法是：先**合并单元格**，再从 `其他字段` → `富文本` 拖入，在 `富文本编辑` 里手写标签文字 + 点击右侧业务字段插入占位符（如 `出库编号：{领料单号}`），一个格子即可承载文字与多个字段。详见 `references/print-template/04-rich-text.md`。
+8. **富文本要双击才打开编辑弹窗**。单击/双击必须用完整鼠标事件序列（单击无效）；编辑区是 `.print-designer-richText-box_left_content`，批量写入直接设 `innerHTML` + 派发 `input` 再点「确定」最稳（键盘事件常进不了 iframe）。打印设计器整体在 `iframe.print-iframe` 内，页面坐标 = iframe 内坐标 + 偏移（常见 y≈48）。保存接口为 `/v1/toolkit/excelprint/template/update`（`content` 是 JSON 字符串），发布接口参数是 `templateCode`。**子表循环区不要用接口硬造**，容易错位/NaN，应在设计器里拖「子表」生成。详见 `references/print-template/02-print-designer.md` 与 `references/print-template/05-subtable-loop.md`。
+9. **自动化赋值区的 `更新数据` / `新增数据` 是两个独立 tab**。文档只写"更新时赋值/新增时赋值"，没说它们在界面上是两栏、且默认可能只显示一栏。判据是赋值区右侧的 `无可更新数据时新增` 复选框。tab 行紧贴在 `*主表字段赋值` 标题上方，滚到赋值列表中部就会滚出视口——**"只看到一栏"往往不是没有新增栏，而是没滚到能看见 tab 的位置**。改完务必回读两栏。详见 `references/automation/10-mapping.md`。
 
 ## 八、输出要求
 

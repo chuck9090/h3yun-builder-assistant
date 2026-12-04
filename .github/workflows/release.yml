@@ -44,7 +44,7 @@ jobs:
               echo "缺少文件: $file"
               missing=1
             fi
-          done < <(grep -oE 'references/[0-9A-Za-z._-]+\.md' SKILL.md | sort -u)
+          done < <(grep -oE 'references/[0-9A-Za-z._/-]+\.md' SKILL.md | sort -u)
           exit "$missing"
 
       - name: Create ZIP package
