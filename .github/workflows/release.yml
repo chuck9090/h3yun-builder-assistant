@@ -13,10 +13,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      # 仓库使用 SHA-256 对象格式，actions/checkout 按 SHA 取 ref 会报
+      # "couldn't find remote ref"，因此改用 GitHub 源码归档下载。
+      - name: Download source archive
+        shell: bash
+        run: |
+          curl -fsSL "https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${GITHUB_REF_NAME}" -o source.tar.gz
+          mkdir -p source
+          tar -xzf source.tar.gz -C source --strip-components=1
 
       - name: Validate package files
+        working-directory: source
         shell: bash
         run: |
           test -f SKILL.md
@@ -47,10 +54,10 @@ jobs:
           version="${GITHUB_REF_NAME}"
           archive="h3yun-builder-assistant-${version}.zip"
           # 先搭出同名技能目录，使 ZIP 顶层为 <skill-name>/SKILL.md，解压即符合 Agent Skills 规范
-          mkdir -p "h3yun-builder-assistant"
-          cp SKILL.md LICENSE "h3yun-builder-assistant/"
-          cp -r references "h3yun-builder-assistant/"
-          zip -9 -r "${archive}" "h3yun-builder-assistant"
+          mkdir -p "source/h3yun-builder-assistant"
+          cp source/SKILL.md source/LICENSE "source/h3yun-builder-assistant/"
+          cp -r source/references "source/h3yun-builder-assistant/"
+          (cd source && zip -9 -r "../${archive}" "h3yun-builder-assistant")
           echo "archive=${archive}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub release and upload package
