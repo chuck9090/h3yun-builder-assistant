@@ -269,6 +269,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 7. **打印模板排版：用「富文本」解决"标签+字段同格"**。从左侧拖入的字段控件默认占 2 个单元格（字段名 + 字段值），做「出库编号：MD-2026-11-0080」这类标签与值同行时会被迫拆列、列宽被绑死。正确做法是：先**合并单元格**，再从 `其他字段` → `富文本` 拖入，在 `富文本编辑` 里手写标签文字 + 点击右侧业务字段插入占位符（如 `出库编号：{领料单号}`），一个格子即可承载文字与多个字段。详见 `references/print-template/04-rich-text.md`。
 8. **富文本要双击才打开编辑弹窗**。单击/双击必须用完整鼠标事件序列（单击无效）；编辑区是 `.print-designer-richText-box_left_content`，批量写入直接设 `innerHTML` + 派发 `input` 再点「确定」最稳（键盘事件常进不了 iframe）。打印设计器整体在 `iframe.print-iframe` 内，页面坐标 = iframe 内坐标 + 偏移（常见 y≈48）。保存接口为 `/v1/toolkit/excelprint/template/update`（`content` 是 JSON 字符串），发布接口参数是 `templateCode`。**子表循环区不要用接口硬造**，容易错位/NaN，应在设计器里拖「子表」生成。详见 `references/print-template/02-print-designer.md` 与 `references/print-template/05-subtable-loop.md`。
 9. **自动化赋值区的 `更新数据` / `新增数据` 是两个独立 tab**。文档只写"更新时赋值/新增时赋值"，没说它们在界面上是两栏、且默认可能只显示一栏。判据是赋值区右侧的 `无可更新数据时新增` 复选框。tab 行紧贴在 `*主表字段赋值` 标题上方，滚到赋值列表中部就会滚出视口——**"只看到一栏"往往不是没有新增栏，而是没滚到能看见 tab 的位置**。改完务必回读两栏。详见 `references/automation/10-mapping.md`。
+10. **子表「行只读」与「子表字段可写」是两层独立权限**。节点权限表里子表本身占一行（`SubTableHeader`），子表内每个字段各占一行；把**子表行的 `可写` 取消**，该子表就不能新增/删除行，但字段行仍可单独勾 `可写` 让用户编辑单元格。设计器里没有「禁止新增/删除行」的独立开关，所以"禁增删、只允许改某几列"只能按这个组合配：子表行 `可写` ×，允许改的字段行 `可写` √。子表行 checkbox 同样被 CSS 隐藏、`rect` 常为 0，要点 `td.PropertyDataItem` 内可见的 `label`，并在滚动右侧面板后重新取坐标。详见 `references/workflow-design/14-node-permission.md` 的「2.13.1」。
 
 ## 八、输出要求
 
