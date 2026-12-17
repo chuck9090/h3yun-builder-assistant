@@ -124,6 +124,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | 部门/人员 | 系统管理 → 组织机构 |
 | 短信、电子签章、第三方连接、AI 能力 | 系统管理 → 插件管理 / AI 能力中心 |
 | 应用成员与发布 | 应用管理 |
+| 给列表页 / 表单详情页截图（按视口自适应、去左侧表单清单、长图） | `references/ui-playbook/05-screenshot.md` |
 
 ## 三、执行规范（用浏览器落地时必须遵守）
 
@@ -150,6 +151,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 14. **表单内控件一律「1 行 3 列」排布。** 每行固定 3 个字段（不足 3 个补 `null` 占位），第 4 个起新建一行 / 新「一行多列」容器；不得留整行单字段，也不得一行放超过 3 个（第 4 个起不渲染）。子表、标签页、分组标题、描述说明这类全宽布局控件本身占整行，但其中的字段同样按每行 3 个排。接口重建时按每 3 个字段切一行并同步 `ParentKey`（见 `references/form-design/03-move-control.md`）。
 15. **操作浏览器时逐句播报进度。** 每打开页面、点击、切 tab、提交保存前，先用**一句**中文说明当前在做什么、为什么（如「正在打开表单 A 的设计器，确认是否开启流程」）；只播报一句，不列细节、不复述步骤，让用户随时掌握进度与卡点位置。
 16. **本地代码上线必须走第五章，且先弹窗授权。** 本地「氚云代码」目录里的表单/列表前后端代码上线，一律通过浏览器打开设计器的 `前端代码`/`后端代码` 页签写入并保存（本技能不用官方 MCP `h3yundev` 工具，那是另一套实现方案）；写入内容必须与本地文件原文一致，不擅自改代码，未取得 `question` 弹窗授权不得粘贴或保存。
+17. **页面截图按视口自适应裁切，去掉左侧表单清单。** 只截列表页或表单详情页 / 新增页时：列表页用 `#h3-layout-content-left` 右边界到视口右缘的 clip；表单弹层按 `.form-container` 实时几何裁切；长表单靠调高视口（`emulate`）展开 `.form-core`，不用 `fullPage`、不注入 CSS 强改布局；截完 `Escape` 关弹层、`viewport: "reset"` 还原，临时图先落 `%TEMP%` 再复制。详见 `references/ui-playbook/05-screenshot.md`。
 
 ## 四、角色权限批量配置（专项流程）
 
@@ -314,7 +316,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | `references/system/00-index.md` | 系统管理、插件、AI 能力中心、高级数据源 |
 | `references/basics/00-index.md` | 术语、登录、工作台、日常使用、批量导入 |
 | `references/recipes/00-index.md` | 函数速查与典型场景配方 |
-| `references/ui-playbook/00-index.md` | 后台页面结构、常见坑、验证清单 |
+| `references/ui-playbook/00-index.md` | 后台页面结构、常见坑、验证清单、页面截图（自适应裁剪与长图） |
 
 ## 七、高频函数速查（完整版见 `references/recipes/01-functions.md`）
 

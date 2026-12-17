@@ -25,7 +25,7 @@
 | `system/` | 系统管理、插件、AI 能力中心、高级数据源 |
 | `basics/` | 术语、登录、工作台、日常使用、批量导入 |
 | `recipes/` | 函数速查与典型场景配方 |
-| `ui-playbook/` | 跨页面的后台结构、常见坑、验证清单 |
+| `ui-playbook/` | 跨页面的后台结构、常见坑、验证清单、页面截图（列表页/表单详情页自适应裁剪与长图） |
 
 `references/00-source-index.md` 是唯一允许放在 `references/` 根目录的索引文件。
 
@@ -58,6 +58,13 @@
 
 1. **表单内控件统一「1 行 3 列」**：每行 3 个字段，不足补 `null` 占位，第 4 个起新建行/新容器；不留整行单字段，不一行超过 3 个。全宽布局控件（子表、标签页、分组标题、描述说明）独占一行，其内部字段同样每行 3 个。涉及文件：`SKILL.md` 第三章第 14 条、`references/form-design/01-add-control.md`、`03-move-control.md`、`13-controls-layout.md`、`references/ui-playbook/02-pitfalls.md`、`03-verification.md`。
 2. **操作浏览器时逐句播报进度**：每步操作前用一句中文说明当前在做什么、为什么；只一句，不复述步骤。涉及文件：`SKILL.md` 第三章第 15 条、`references/ui-playbook/00-index.md`。
+
+## 截图专项规则（`references/ui-playbook/05-screenshot.md`）
+
+- 截图只读：不填写、不暂存、不提交、不改任何数据；点`新增`或明细行后只用 `Escape` 关闭。
+- 不写死坐标：左侧栏宽度（实测 239px）、弹层位置与尺寸（宽 = 视口 80%、居中、高 = 视口高）全部从 DOM 实时 `getBoundingClientRect()` 取。
+- 表单长图靠调高视口让 `.form-core` 自然展开，禁止 `fullPage`、禁止注入 CSS 改布局。
+- 截完必须 `emulate({ viewport: "reset" })` 还原用户视口并关闭自己开的临时 tab；临时截图先落 `%TEMP%` 再复制到目标目录。
 
 ## 客户信息脱敏（硬约束，仅限技能文件迭代）
 
