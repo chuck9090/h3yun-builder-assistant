@@ -15,6 +15,8 @@
    - 单字段独立块（如批次号）可能是顶层节点，`ParentKey` 为空。
 2. 收集全部字段节点（各 `ChildControls` 的非空项 + 顶层独立节点），按目标顺序排列。
 3. 每 3 个字段重建一行：复用原 FormLayout 的 `Key`/`Options`，`ChildControls` 填字段节点（不足 3 个补 `null`），并**逐个把字段的 `ParentKey` 改成该行 Key**。
+   - **表单控件统一「1 行 3 列」**：不允许出现整行单字段（除非字段总数为 1），也不允许一行放 4 个以上；字段数超过 3 的倍数时，最后一行补 `null` 到 3 格。
+   - 子表、标签页、分组标题、描述说明等全宽布局控件单独占整行，不计入三列分组；其内部字段同样每行 3 个。
 4. `POST /v1/formdesign/save`（`Content-Type: application/json;charset=UTF-8`），body 必填：
    `engineCode`（`GET /v1/engine/info` 的 `returnData.engineCode`）、`appCode`（URL `/nx/designer/form/{appId}/...` 中的 appId）、`schemaCode`、`parentCode`（load 返回）、`displayName`、`summary:""`、`icon`（原保存请求里的值，如 `icon-cgfk`）、`nodeType:200`、`nameSchema`（load 返回）、`enableFormSNS` / `enableTask` / `enableDataLog` / `enableDataAcl`（load 返回布尔）、`treeStructureControlCode:""`、`pcLayout` / `mobileLayout`、`nodeVisible:1`、`associationMappings:{}`、`describeImageList:[]`、`changedControlIds:[]`、`formControls`（重建后的数组）、`controlSettings`（load 返回）、`jsCode:""`、`behindCode:""`。
 5. 返回 `{"returnData":{"schemaCode":"..."},"successful":true}` 即成功。

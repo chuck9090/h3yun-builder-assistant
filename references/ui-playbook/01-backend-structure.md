@@ -16,7 +16,10 @@
 设计器（点「设计表单」后进入，独立 URL）
   顶部 tab：表单设计 | 流程设计 | 列表设计 | 表单设置
   表单设计子 tab：图形设计 | 后端代码 | 前端代码 | 新手引导 | 样式设置 | 保存
+  列表设计子 tab：图形设计 | 后端代码 | 前端代码 | 视频演示
 ```
+
+> 本地「氚云代码」目录的 `form-*` / `list-*` 代码上线（浏览器操作、先弹窗授权）见 `../form-design/21-code-online.md` 与 `../list-design/16-code-online.md`。
 
 关键 URL：
 - 应用/表单列表：`/nx/application/{appId}/{schemaCode}`

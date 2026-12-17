@@ -25,6 +25,8 @@
 | [17-ai-fields.md](17-ai-fields.md) | AI推荐字段 |
 | [18-limits.md](18-limits.md) | 限制速查 |
 | [19-gaps.md](19-gaps.md) | 资料缺口与落地建议 |
+| [20-formula-paste.md](20-formula-paste.md) | 公式弹窗整段粘贴（隐藏条件/数据范围/计算公式，跳过逐个点字段） |
+| [21-code-online.md](21-code-online.md) | 表单前后端代码上线（浏览器操作：本地文件 → 代码页签 → 保存 → 回读，弹窗授权） |
 
 ---
 
@@ -76,9 +78,11 @@
 | 到期提醒、周期提醒 | 任务提醒 | 表单属性 > 开启任务提醒 |
 | 给表单加使用说明 | 表单描述 | 表单属性 > 表单描述 |
 | 让系统按业务描述补字段 | AI推荐字段 | 应用 > 表单设计 > AI推荐字段 |
+| 把本地写好的表单前后端代码上线 | 表单设计 → `前端代码` / `后端代码` | 先读取线上基线并弹窗授权，写入完整原文后点`保存`并刷新回读（见 `21-code-online.md`） |
 
 ## 相关页面
 
 - `../workflow-design/00-index.md`
 - `../form-settings/00-index.md`
 - `../print-template/00-index.md`
+- `21-code-online.md`（表单前后端代码上线）

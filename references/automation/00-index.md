@@ -19,6 +19,7 @@
 | [10-mapping.md](10-mapping.md) | 字段赋值与节点数据说明 |
 | [11-troubleshooting.md](11-troubleshooting.md) | 排障速查（现象 → 原因 → 处理） |
 | [12-editor.md](12-editor.md) | 自动化编辑器操作要点与规则批量读取接口 |
+| [13-formula-paste.md](13-formula-paste.md) | 自动化公式整段粘贴（`text/code/dictionary` 格式，与表单设计器不同） |
 
 ---
 
