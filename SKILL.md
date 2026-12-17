@@ -70,6 +70,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 6. 点`确定`后回读控件属性文本，确认字段已变成 `{...}` 形式。
 
 隐藏条件的语义是「**满足条件时此控件隐藏**」：要"只在借用对象=借用人时显示"，必须写成 `{借用对象} != "借用人"`。逻辑上等价于「其他值隐藏」。
+**固定隐藏**：隐藏条件填 `TRUE` 或 `1` 都代表控件始终隐藏；配置时**必须用 `text/fx-formula` 类型粘贴**（`{"copyText":"TRUE","editorMark":"field-wEsbLBvP"}`），不要用纯文本输入 `TRUE` / `1`（纯文本保存后会静默丢失），详见 `references/form-design/07-hidden-condition.md` 与 `20-formula-paste.md`。
 
 ### 1.3 数据"能看哪些行"（数据权限）三层
 
@@ -99,7 +100,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 |---|---|
 | 加字段、改控件类型、改选项 | 表单设计（左侧控件库拖入 / 选中控件改控件属性） |
 | 设默认值、数据联动、计算公式 | 表单设计 → 控件属性 → 默认值 |
-| 按条件显示/隐藏字段 | 表单设计 → 控件属性 → 隐藏条件 |
+| 按条件显示/隐藏字段，或固定隐藏（填 `TRUE` / `1`，用 `text/fx-formula` 粘贴） | 表单设计 → 控件属性 → 隐藏条件 |
 | 公式想整段贴进去、不想逐个点字段 | 用剪贴板类型 `text/fx-formula` 粘贴（`references/form-design/20-formula-paste.md`） |
 | 校验输入格式/不允许重复 | 表单设计 → 控件属性 → 格式 / 校验 |
 | 字段必填 / 只读 / 不可见 | 未开流程：表单设置 → 字段权限；已开流程：流程设计 → 节点 → 操作权限 |
@@ -152,6 +153,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 15. **操作浏览器时逐句播报进度。** 每打开页面、点击、切 tab、提交保存前，先用**一句**中文说明当前在做什么、为什么（如「正在打开表单 A 的设计器，确认是否开启流程」）；只播报一句，不列细节、不复述步骤，让用户随时掌握进度与卡点位置。
 16. **本地代码上线必须走第五章，且先弹窗授权。** 本地「氚云代码」目录里的表单/列表前后端代码上线，一律通过浏览器打开设计器的 `前端代码`/`后端代码` 页签写入并保存（本技能不用官方 MCP `h3yundev` 工具，那是另一套实现方案）；写入内容必须与本地文件原文一致，不擅自改代码，未取得 `question` 弹窗授权不得粘贴或保存。
 17. **页面截图按视口自适应裁切，去掉左侧表单清单。** 只截列表页或表单详情页 / 新增页时：列表页用 `#h3-layout-content-left` 右边界到视口右缘的 clip；表单弹层按 `.form-container` 实时几何裁切；长表单靠调高视口（`emulate`）展开 `.form-core`，不用 `fullPage`、不注入 CSS 强改布局；截完 `Escape` 关弹层、`viewport: "reset"` 还原，临时图先落 `%TEMP%` 再复制。详见 `references/ui-playbook/05-screenshot.md`。
+18. **长时间浏览器操作要按次数做 checkpoint + compact（防止请求 `input` 超过 1000 个 item 报错）。** 计数口径：**自上次 compact（或会话开始）以来累计的工具调用次数**（浏览器/读/写/编辑/搜索/接口等所有工具调用都算，一个 assistant 回复里多个并行调用各计 1 次）。达到 **180 次**（预警线）时，必须在下一个安全节点执行「checkpoint → compact → 等待完成 → 读取恢复」：先写检查点到当前工作目录，再调用 `opencode api post /api/session/{当前 sessionID}/compact --data '{}'`（或 `/compact`），收到 `session.compaction.*` 完成事件/压缩摘要出现后再继续；**compact 后计数归零重新计**。不要依赖自动 compaction（1M 窗口下 token 用到约 36% 也只占约 400 item，但 compact 后约 350 次工具调用就会超 1000 item 上限而直接 400 报错）。详见 `references/ui-playbook/06-checkpoint-compact.md`。
 
 ## 四、角色权限批量配置（专项流程）
 

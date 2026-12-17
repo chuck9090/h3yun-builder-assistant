@@ -129,6 +129,24 @@ row.querySelector('.h3-custom-button').textContent.trim();          // 期望形
 | 编辑器没有焦点 | `paste` 派发到未聚焦的元素 | 先 `ta.focus()` |
 | 子表字段引用写成主表编码 | 子表字段前缀是子表 schemaCode | 用完整 `子表schemaCode.F0000002` |
 | 字符串里塞了字段 | 平台禁止在 `""` 内插字段 | 字段放引号外，报错文案为「在字符串""中不应插入字段」 |
+| 想固定隐藏，输入纯文本 `TRUE` 或 `1` 后保存条件变空 | 纯文本未经 `text/fx-formula` 粘贴，平台不解析 | 用 `text/fx-formula` 粘贴 `{"copyText":"TRUE","editorMark":"field-wEsbLBvP"}` |
+
+## 固定隐藏（隐藏条件填 `TRUE` / `1`）
+
+- 隐藏条件弹窗里填 `TRUE` 或 `1` 都表示**固定隐藏**（控件始终不显示）。
+- **必须走 `text/fx-formula` 粘贴**，不要用纯文本键入 `TRUE` / `1`（纯文本保存后会静默丢失、条件变空）：
+
+```js
+const modal = [...document.querySelectorAll('.ant-modal')].find(m => m.offsetParent !== null);
+const ta = modal.querySelector('.CodeMirror textarea');
+ta.focus();
+const MARK = 'field-wEsbLBvP';
+const dt = new DataTransfer();
+dt.setData('text/fx-formula', JSON.stringify({ copyText: 'TRUE', editorMark: MARK }));
+ta.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+```
+
+- 先按「必须先清空编辑区」清空旧条件，再派发上面的粘贴；点`确定`后回读 `.attribute-row.display-rule` 应显示 `TRUE`（或 `1`），保存并刷新后重新打开复验仍存在。
 
 ## 适用边界
 

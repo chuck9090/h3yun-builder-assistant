@@ -83,4 +83,5 @@ git push origin v1.0.0
 - 问"按权限表批量配权限/核对线上权限"：先按 `SKILL.md` 第四章的触发门禁询问用户，确认后执行 9 步流程；API、坑位、模板读 `permission-batch/`。
 - 写代码（C#/JS）不要用本技能，用 `h3yun-dev-assistant`；写好并落在本地「氚云代码」目录后，用本技能上线。
 - 把本地写好的表单/列表前后端代码上线：按 `SKILL.md` 第五章（浏览器操作），先读取线上基线并弹窗授权；编辑器方式先刷新页面再把完整原文粘贴到 `前端代码`/`后端代码` 页签并保存，接口方式先重新 `load` 最新表单/列表结构、嵌入代码再请求保存（两种方式都防止覆盖其他页面的设计改动），最后刷新/重新 `load` 回读；表单/列表操作分别读 `form-design/21-code-online.md`、`list-design/16-code-online.md`。本技能不调用官方 MCP `h3yundev`（那是另一套实现方案）。
+- 长时间操作：自上次 compact 起累计 **180 次工具调用** 时，先在工作目录写 `操作checkpoint_<主题>.md`，再 `opencode api post /api/session/{sid}/compact --data '{}'`（或 `/compact`），等完成并读回 checkpoint 再继续，避免单请求 `input` 超 1000 item 报错；详见 `ui-playbook/06-checkpoint-compact.md`。
 - 两条固定规则（见 `AGENTS.md`）：表单内控件统一按「1 行 3 列」排布；用浏览器操作后台时，每一步先用一句话播报当前进度。

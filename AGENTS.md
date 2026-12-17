@@ -59,6 +59,18 @@
 1. **表单内控件统一「1 行 3 列」**：每行 3 个字段，不足补 `null` 占位，第 4 个起新建行/新容器；不留整行单字段，不一行超过 3 个。全宽布局控件（子表、标签页、分组标题、描述说明）独占一行，其内部字段同样每行 3 个。涉及文件：`SKILL.md` 第三章第 14 条、`references/form-design/01-add-control.md`、`03-move-control.md`、`13-controls-layout.md`、`references/ui-playbook/02-pitfalls.md`、`03-verification.md`。
 2. **操作浏览器时逐句播报进度**：每步操作前用一句中文说明当前在做什么、为什么；只一句，不复述步骤。涉及文件：`SKILL.md` 第三章第 15 条、`references/ui-playbook/00-index.md`。
 
+## 隐藏条件固定隐藏规则（`references/form-design/07-hidden-condition.md`）
+
+- 隐藏条件填 `TRUE` 或 `1` 都代表**固定隐藏**（控件始终不显示）；`FALSE` / `0` 为始终显示。
+- 配固定隐藏必须用 `text/fx-formula` 粘贴（`{"copyText":"TRUE","editorMark":"field-wEsbLBvP"}`），不得用纯文本输入 `TRUE` / `1`（纯文本保存后会静默丢失、条件变空）。
+
+## 长会话 checkpoint + compact 规则（`references/ui-playbook/06-checkpoint-compact.md`）
+
+- 自上次 compact（或会话开始）起，本技能累计工具调用达到 **180 次** 时，必须在下一个安全节点（页面操作完成、已保存回读后）先写 `操作checkpoint_<主题>.md` 到当前工作目录，再调用 `opencode api post /api/session/{当前 sessionID}/compact --data '{}'`（或 `/compact`），等 compact 完成、读回 checkpoint 后再继续；compact 后计数归零重新计。
+- 不依赖自动 compaction：1M 窗口下 token 通常用不到触发线，但单请求 `input` 超 1000 个 item 会直接 400 报错（报错原文见上文档）。
+- checkpoint 文件写清：目标与范围、已完成/进行中/待办、关键定位与 URL、浏览器现场/未提交改动、授权与红线、已试错与可跳过项；遵守脱敏红线，不写 `.h3token`/完整源码。
+- compact 前先把未保存的改动按规范保存并回读落定；compact 完成后先读 checkpoint 并核对页面/tab 状态再继续。
+
 ## 截图专项规则（`references/ui-playbook/05-screenshot.md`）
 
 - 截图只读：不填写、不暂存、不提交、不改任何数据；点`新增`或明细行后只用 `Escape` 关闭。

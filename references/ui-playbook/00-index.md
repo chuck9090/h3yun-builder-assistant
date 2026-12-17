@@ -24,6 +24,7 @@
 | [03-verification.md](03-verification.md) | 验证清单（改完必做） |
 | [04-designer-structure.md](04-designer-structure.md) | 设计器与页面结构（流程设计器 / 表单设置页 / 列表页新增表单） |
 | [05-screenshot.md](05-screenshot.md) | 页面截图：列表页 / 表单详情页按视口自适应裁剪、去左侧表单清单、长图展开（实测 2026-12-17） |
+| [06-checkpoint-compact.md](06-checkpoint-compact.md) | 长会话 checkpoint 与 compact：累计 180 次工具调用先写检查点再压缩，防 input 超 1000 item 报错 |
 
 ## 相关页面
 
