@@ -26,3 +26,47 @@
 - 节点处理人为空、连线条件冲突，流程可能无法保存或无法流转。
 - 已开启流程的表单，字段「可见/可写/必填」在节点操作权限里配，不在表单设置的字段权限里配。
 - 改完必须回读；流程设计器的保存提示不等于配置正确。
+
+---
+
+## ⚠️ 流程配置不要用接口写（已出事故）
+
+**已发生过流程节点被接口清空、只剩悬空连线的真实事故。** 事故记录保留在本地备份目录，不随技能发布。
+
+| 动作 | 有效性 |
+|---|---|
+| `Init`（读流程定义） | ✅ 可用 |
+| `PublishWorkflow`（写） | ❌ 返回成功但**不生效**，只推进版本号 |
+| `SaveWorkflow`（写） | ❌ **会按传入值覆盖，传空 Activities 等于删光所有节点** |
+
+`SaveWorkflow` **不是草稿保存**，它和界面共用同一份线上数据。
+
+### 读流程定义
+
+```
+POST /Console/WorkflowDesigner/OnAction
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+Body: PostData=<urlencode({"ActionName":"Init","WorkflowCode":"<表单编码>","time":<毫秒>})>
+```
+
+返回结构：
+
+```
+ReturnData.Data.WorkflowTemplate
+  .Activities[]   节点
+      ActivityType: 0=开始  1=结束  3=经办/审批
+      Participants: "{F0000017}"   参与人取字段
+      ParticipateType: 2           表示按控件取值
+  .Rules[]        连线
+      PreActivityCode / PostActivityCode
+      Formula / FormulaText        流转条件
+  .StartActivityCode = "Activity2"
+  .EndActivityCode   = "Activity4"
+```
+
+### 铁律
+
+1. **写之前必须全量备份**流程定义（`Init` 结果落盘）
+2. **写之后必须 `Init` 回读核对节点数和连线条数**，只看 `Successful: true` 不算验证
+3. **同一路径失败 2 次就停手**，换思路或上报
+4. 界面拖拽连线极不稳定（本编辑器实测：从节点边缘拖到另一节点基本不成功），要有心理准备

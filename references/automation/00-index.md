@@ -20,6 +20,7 @@
 | [11-troubleshooting.md](11-troubleshooting.md) | 排障速查（现象 → 原因 → 处理） |
 | [12-editor.md](12-editor.md) | 自动化编辑器操作要点与规则批量读取接口 |
 | [13-formula-paste.md](13-formula-paste.md) | 自动化公式整段粘贴（`text/code/dictionary` 格式，与表单设计器不同） |
+| [14-api-write.md](14-api-write.md) | **用接口增删改自动化规则**（已验证）：`SaveTrigger` 调用方式、条件结构、子表赋值写法 |
 
 ---
 

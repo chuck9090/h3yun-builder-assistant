@@ -9,7 +9,7 @@ AGENTS.md                     项目级协作规范（页面/操作分层、脱�
 SKILL.md                      核心心智模型、快速定位表、执行规范、角色权限批量配置、本地代码上线、高频函数
 references/
   00-source-index.md          218 篇官方原文索引（标题 / 链接 / 本地文件）
-  form-design/                表单设计：添加/选中/移动/删除控件、默认值、隐藏条件、公式、校验、表单属性、控件说明、公式整段粘贴、表单前后端代码上线
+  form-design/                表单设计：添加/选中/移动/删除控件、默认值、隐藏条件、公式、校验、表单属性、控件说明、公式整段粘贴、表单前后端代码上线、结构接口读写（备份）
   workflow-design/            流程设计：开关、节点、流转、超时、会签、处理人、节点操作权限
   form-settings/              表单设置：字段权限、提交校验、导入规则、详情页、功能按钮、关联表单、外链
   print-template/             打印模板：新建、打印设计、Excel 画布、富文本、子表循环、保存发布
@@ -83,5 +83,6 @@ git push origin v1.0.0
 - 问"按权限表批量配权限/核对线上权限"：先按 `SKILL.md` 第四章的触发门禁询问用户，确认后执行 9 步流程；API、坑位、模板读 `permission-batch/`。
 - 写代码（C#/JS）不要用本技能，用 `h3yun-dev-assistant`；写好并落在本地「氚云代码」目录后，用本技能上线。
 - 把本地写好的表单/列表前后端代码上线：按 `SKILL.md` 第五章（浏览器操作），先读取线上基线并弹窗授权；编辑器方式先刷新页面再把完整原文粘贴到 `前端代码`/`后端代码` 页签并保存，接口方式先重新 `load` 最新表单/列表结构、嵌入代码再请求保存（两种方式都防止覆盖其他页面的设计改动），最后刷新/重新 `load` 回读；表单/列表操作分别读 `form-design/21-code-online.md`、`list-design/16-code-online.md`。本技能不调用官方 MCP `h3yundev`（那是另一套实现方案）。
+- 改表单结构前要备份、或要批量改控件属性/读字段真实公式与隐藏条件：用接口 `formdesign/load` / `formdesign/save`，**只需 `h3_token` + `engineCode` 两个请求头**（另加 `Referer`），不必逐个点界面。**注意保存会清空代码**：必须先用 `POST /v1/codeeditor/loadcode {schemaCode,type:1}` 取出 `jsCode`/`behindCode`，保存时原样带回，保存后回读比对；`formdesign/load` 本身不返回代码。详见 `form-design/22-api-structure-backup.md`。
 - 长时间操作：自上次 compact 起累计 **180 次工具调用** 时，先在工作目录写 `操作checkpoint_<主题>.md`，再 `opencode api post /api/session/{sid}/compact --data '{}'`（或 `/compact`），等完成并读回 checkpoint 再继续，避免单请求 `input` 超 1000 item 报错；详见 `ui-playbook/06-checkpoint-compact.md`。
 - 两条固定规则（见 `AGENTS.md`）：表单内控件统一按「1 行 3 列」排布；用浏览器操作后台时，每一步先用一句话播报当前进度。

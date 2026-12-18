@@ -121,7 +121,9 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | 按客户权限表批量配置角色权限 | 本文件第四章（9 步流程）+ `references/permission-batch/00-index.md` |
 | 备份、核对、回滚线上权限 | 本文件第四章 + `references/permission-batch/01-api.md` |
 | 把本地写好的表单前后端代码上线（浏览器操作，先弹窗授权） | 本文件第五章 + `references/form-design/21-code-online.md` |
+| 改结构前备份整张表单结构、批量改控件属性、核对字段真实公式/隐藏条件 | `references/form-design/22-api-structure-backup.md`（只需 `h3_token` + `engineCode`） |
 | 把本地写好的列表前后端代码上线（浏览器操作，先弹窗授权） | 本文件第五章 + `references/list-design/16-code-online.md` |
+| 把本地写好的自定义列表页 Vue 模板上线（`.vue` 文件，走 `customViewSetting`） | `references/list-design/17-custom-list-page-online.md` |
 | 部门/人员 | 系统管理 → 组织机构 |
 | 短信、电子签章、第三方连接、AI 能力 | 系统管理 → 插件管理 / AI 能力中心 |
 | 应用成员与发布 | 应用管理 |
@@ -154,6 +156,8 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 16. **本地代码上线必须走第五章，且先弹窗授权。** 本地「氚云代码」目录里的表单/列表前后端代码上线，一律通过浏览器打开设计器的 `前端代码`/`后端代码` 页签写入并保存（本技能不用官方 MCP `h3yundev` 工具，那是另一套实现方案）；写入内容必须与本地文件原文一致，不擅自改代码，未取得 `question` 弹窗授权不得粘贴或保存。
 17. **页面截图按视口自适应裁切，去掉左侧表单清单。** 只截列表页或表单详情页 / 新增页时：列表页用 `#h3-layout-content-left` 右边界到视口右缘的 clip；表单弹层按 `.form-container` 实时几何裁切；长表单靠调高视口（`emulate`）展开 `.form-core`，不用 `fullPage`、不注入 CSS 强改布局；截完 `Escape` 关弹层、`viewport: "reset"` 还原，临时图先落 `%TEMP%` 再复制。详见 `references/ui-playbook/05-screenshot.md`。
 18. **长时间浏览器操作要按次数做 checkpoint + compact（防止请求 `input` 超过 1000 个 item 报错）。** 计数口径：**自上次 compact（或会话开始）以来累计的工具调用次数**（浏览器/读/写/编辑/搜索/接口等所有工具调用都算，一个 assistant 回复里多个并行调用各计 1 次）。达到 **180 次**（预警线）时，必须在下一个安全节点执行「checkpoint → compact → 等待完成 → 读取恢复」：先写检查点到当前工作目录，再调用 `opencode api post /api/session/{当前 sessionID}/compact --data '{}'`（或 `/compact`），收到 `session.compaction.*` 完成事件/压缩摘要出现后再继续；**compact 后计数归零重新计**。不要依赖自动 compaction（1M 窗口下 token 用到约 36% 也只占约 400 item，但 compact 后约 350 次工具调用就会超 1000 item 上限而直接 400 报错）。详见 `references/ui-playbook/06-checkpoint-compact.md`。
+19. **改表单结构前先备份整张结构，并单独取出代码。** 动控件之前先用 `v1/formdesign/load` 把当前结构落盘（`designContent` 解析后的控件树），**并且**用 `POST /v1/codeeditor/loadcode {schemaCode, type:1}` 取一份前后端代码落盘——`formdesign/load` 不返回代码，代码在另一套接口里。改完回读确认其他字段未变、`loadcode` 返回的代码长度与内容未变。接口读写详见 `references/form-design/22-api-structure-backup.md`。
+20. **接口保存表单结构会清空前后端代码（已实测复现，最高优先级）。** `formdesign/save` 的请求体含 `jsCode` / `behindCode`，但 `formdesign/load` 不返回它们，从界面点`保存`时送的是空串 → 线上代码被替换成平台默认骨架（约 652 / 1,053 字符），业务逻辑全部丢失，而且设计器里看着像"还有代码"。**必须**：先 `loadcode` 取代码 → `formdesign/save` 时把代码原样放进 `jsCode`/`behindCode` → 保存后再 `loadcode` 回读比对。此外保存是整份覆盖，`parentCode`、`layout`、`nameSchema`、`controlSettings` 等也要原样带回；保存前必须重新 `load` 最新结构，保存后必须回读验证。
 
 ## 四、角色权限批量配置（专项流程）
 
@@ -249,11 +253,13 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | `form-backend.cs` | 设计表单 → 表单设计 → `后端代码` |
 | `list-frontend.js` | 设计表单 → 列表设计 → `前端代码` |
 | `list-backend.cs` | 设计表单 → 列表设计 → `后端代码` |
+| `<表单>.vue`（自定义列表页模板） | 设计表单 → 列表设计 → 自定义列表页 → 视图对象的 `customViewSetting`（**不是**代码页签，走接口保存） |
 
 - 目标表单通过 `cmax.json` 的 `apps.<key>.forms` 按表单编码/目录后缀解析，不按目录显示名猜。
 - 对话里 AI 刚生成、尚未落盘的代码：先确认写入对应目标文件，再以本地文件为唯一上线内容；本技能不改代码。
 - 不读取、不打印 `.h3token`；不上传本地目录。
-- 独立按钮源码、Vue 自定义列表页模板不在上述四个代码页签内，不走本流程（没有对应界面入口时只交付源码与编辑位置，不标为已上线）。
+- 自定义列表页 Vue 模板的完整流程（判断本地对应 PC/手机端、`customViewSetting` 结构、大文件送进页面的方法、回读判据）见 `references/list-design/17-custom-list-page-online.md`。
+- 独立按钮源码不在上述范围，没有对应界面入口时只交付源码与编辑位置，不标为已上线。
 
 ### 5.2 门禁：上线必须弹窗授权
 
@@ -299,13 +305,15 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 |---|---|
 | 表单前后端代码上线（文件映射、页面入口、保存、回读、限制） | `references/form-design/21-code-online.md` |
 | 列表前后端代码上线（页面入口、全量保存注意、回读、限制） | `references/list-design/16-code-online.md` |
+| **自定义列表页 Vue 模板上线**（`customViewSetting` 结构、PC/手机端两套、大文件送进页面、运行验证） | `references/list-design/17-custom-list-page-online.md` |
+| 表单结构的接口读写（备份、批量改属性、读字段真实定义；两个请求头即可调用） | `references/form-design/22-api-structure-backup.md` |
 
 ## 六、参考文档（按需加载，不要一次全读）
 
 | 文件 | 内容 |
 |---|---|
 | `references/00-source-index.md` | 218 篇官方原文索引（标题 / 链接 / 本地路径），核对原文时查 |
-| `references/form-design/00-index.md` | 表单设计：添加/选中/移动/删除控件、默认值、隐藏条件、公式、校验、表单属性、控件说明、表单前后端代码上线 |
+| `references/form-design/00-index.md` | 表单设计：添加/选中/移动/删除控件、默认值、隐藏条件、公式、校验、表单属性、控件说明、表单前后端代码上线、结构接口读写（备份） |
 | `references/workflow-design/00-index.md` | 流程设计：流程开关、节点、流转、超时、会签、处理人、节点操作权限 |
 | `references/form-settings/00-index.md` | 表单设置：字段权限、提交校验、导入规则、详情页、功能按钮、关联表单管理、外链 |
 | `references/print-template/00-index.md` | 打印模板：新建、打印设计、Excel 画布、富文本、子表循环、保存发布 |
@@ -355,7 +363,11 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 8. **富文本要双击才打开编辑弹窗**。单击/双击必须用完整鼠标事件序列（单击无效）；编辑区是 `.print-designer-richText-box_left_content`，批量写入直接设 `innerHTML` + 派发 `input` 再点「确定」最稳（键盘事件常进不了 iframe）。打印设计器整体在 `iframe.print-iframe` 内，页面坐标 = iframe 内坐标 + 偏移（常见 y≈48）。保存接口为 `/v1/toolkit/excelprint/template/update`（`content` 是 JSON 字符串），发布接口参数是 `templateCode`。**子表循环区不要用接口硬造**，容易错位/NaN，应在设计器里拖「子表」生成。详见 `references/print-template/02-print-designer.md` 与 `references/print-template/05-subtable-loop.md`。
 9. **自动化赋值区的 `更新数据` / `新增数据` 是两个独立 tab**。文档只写"更新时赋值/新增时赋值"，没说它们在界面上是两栏、且默认可能只显示一栏。判据是赋值区右侧的 `无可更新数据时新增` 复选框。tab 行紧贴在 `*主表字段赋值` 标题上方，滚到赋值列表中部就会滚出视口——**"只看到一栏"往往不是没有新增栏，而是没滚到能看见 tab 的位置**。改完务必回读两栏。详见 `references/automation/10-mapping.md`。
 10. **子表「行只读」与「子表字段可写」是两层独立权限**。节点权限表里子表本身占一行（`SubTableHeader`），子表内每个字段各占一行；把**子表行的 `可写` 取消**，该子表就不能新增/删除行，但字段行仍可单独勾 `可写` 让用户编辑单元格。设计器里没有「禁止新增/删除行」的独立开关，所以"禁增删、只允许改某几列"只能按这个组合配：子表行 `可写` ×，允许改的字段行 `可写` √。子表行 checkbox 同样被 CSS 隐藏、`rect` 常为 0，要点 `td.PropertyDataItem` 内可见的 `label`，并在滚动右侧面板后重新取坐标。详见 `references/workflow-design/14-node-permission.md` 的「2.13.1」。
-11. **代码页签的编辑器 DOM 与接口字段以现场为准**：表单设计、列表设计的 `前端代码` / `后端代码` 四个代码编辑器入口已由官方《开发指南》确认（保存后直接生效）；编辑器 DOM（Monaco/textarea）与 `formdesign/load`、`view/designer/load` 返回中的代码字段名（线索：`jsCode` / `behindCode`、`javascript` / `behindCode`）未在本技能中逐项实测，上线前先只读回读确认，不猜选择器。详见 `references/form-design/21-code-online.md`、`references/list-design/16-code-online.md`。
+11. **代码页签的编辑器 DOM 与接口字段以现场为准**：表单设计、列表设计的 `前端代码` / `后端代码` 四个代码编辑器入口已由官方《开发指南》确认（保存后直接生效）；表单侧 `formdesign/load` 与 `formdesign/save` 的代码字段名已实测为 `jsCode` / `behindCode`（2026-12）；列表侧 `view/designer/load` 的字段名（线索：`javascript` / `behindCode`）仍以现场为准。上线前先只读回读确认，不猜选择器。详见 `references/form-design/21-code-online.md`、`references/list-design/16-code-online.md`。
+12. **表单结构接口只要两个请求头，且能绕开界面做备份**：`GET /v1/formdesign/load` 与 `POST /v1/formdesign/save` 只需 `Cookie: h3_token=...` + `engineCode: ...`（另加 `Referer`），不需要完整 cookie 串。改结构前用它把整张表单落盘备份、读字段的真实公式与隐藏条件（界面上隐藏条件不点开看不到，容易出现被误填成公式的情况）。注意 `designContent` 是 JSON **字符串**，要再 parse 一次；字段大部分在 `ChildControls` 容器里，必须递归找。详见 `references/form-design/22-api-structure-backup.md`。
+13. **`formdesign/load` 里没有代码字段，代码在 `codeeditor/loadcode`（实测会出事，务必先读）**：`POST /v1/codeeditor/loadcode {schemaCode, type:1}` 返回 `{jsCode, behindCode}`，`type:2` 是列表代码；`type` 必须是数字，传字符串报「类型不正确」。**`formdesign/save` 会接收 `jsCode`/`behindCode`，界面保存却送空串**——一次「原样保存」实测把 17,977 字符后端代码 + 2,321 字符前端代码清成 0，设计器里显示的是平台默认骨架（652/1,053 字符），很容易误判成"代码还在"。正确顺序：`loadcode` 取代码落盘 → `load` 取结构 → 改 → `save` 带代码 → 双回读。详见 `references/form-design/22-api-structure-backup.md` 第〇节。
+14. **HTTPS 页面不能直接 `fetch` 本地 `http://127.0.0.1`**：会被浏览器的 Private Network Access 拦截（报 `Failed to fetch`）。要么本地服务在 `OPTIONS` 预检返回 `Access-Control-Allow-Private-Network: true`，要么干脆别中转——用脚本带上述两个请求头直接调远端接口，把结果写文件。同理，页面里用 `a[download]` 程序触发下载也常被静默拦截，不要依赖它落盘。
+15. **自定义列表页 Vue 模板不在代码页签，而在 `customViewSetting`**：`view/designer/load` 的 `ReturnData` 里，`isMain: true` 的视图 `behindCode` 是「后端代码」页签内容；`isMain: false` 那条视图的 `customViewSetting` 才是自定义列表页，它是字符串化 JSON，按 `type: 1`（电脑端）/ `type: 2`（手机端）各存一套**内容不同**的模板。改哪端只替换哪端 `template`，另一端必须原样保留并回读核对长度。HTTPS 页面下不能 `fetch` 本地 HTTP 服务送文件，改用注入 `<input type="file">` + `browse.upload`。详见 `references/list-design/17-custom-list-page-online.md`。
 
 ## 九、输出要求
 

@@ -27,6 +27,7 @@
 | [19-gaps.md](19-gaps.md) | 资料缺口与落地建议 |
 | [20-formula-paste.md](20-formula-paste.md) | 公式弹窗整段粘贴（隐藏条件/数据范围/计算公式，跳过逐个点字段） |
 | [21-code-online.md](21-code-online.md) | 表单前后端代码上线（浏览器操作：本地文件 → 代码页签 → 保存 → 回读，弹窗授权） |
+| [22-api-structure-backup.md](22-api-structure-backup.md) | 表单结构的接口读写（`formdesign/load`/`save` 管结构、`codeeditor/loadcode` 管代码；**保存漏带代码会清空前后端代码**；只需 `h3_token` + `engineCode`） |
 
 ---
 
@@ -79,6 +80,8 @@
 | 给表单加使用说明 | 表单描述 | 表单属性 > 表单描述 |
 | 让系统按业务描述补字段 | AI推荐字段 | 应用 > 表单设计 > AI推荐字段 |
 | 把本地写好的表单前后端代码上线 | 表单设计 → `前端代码` / `后端代码` | 先读取线上基线并弹窗授权，写入完整原文后点`保存`并刷新回读（见 `21-code-online.md`） |
+| 改结构前备份整张表单、批量改控件属性、核对字段真实公式/隐藏条件 | 接口 `v1/formdesign/load` / `v1/formdesign/save` | 只需 `h3_token` + `engineCode` 两个请求头，不必走设计器界面（见 `22-api-structure-backup.md`） |
+| 保存表单结构前先取出线上前后端代码 | `POST v1/codeeditor/loadcode {schemaCode, type:1}` | **保存结构会清空代码**，必须先取代码、保存时原样带回（见 `22-api-structure-backup.md` 第〇节） |
 
 ## 相关页面
 
