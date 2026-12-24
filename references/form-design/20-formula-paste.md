@@ -26,7 +26,7 @@
 调表单设计器的读取接口，不用打开弹窗一个个抄：
 
 ```js
-const schemaCode = 'xxxx';   // 目标表单的 schemaCode（形如 D300501xxx，用真实值替换）
+const schemaCode = '<表单编码>';   // 目标表单的 schemaCode（形如 DXXXXXX，用真实值替换）
 const r = await fetch(`/v1/formdesign/load?schemaCode=${schemaCode}`, { credentials: 'include' });
 const dc = JSON.parse((await r.json()).returnData.designContent);
 const out = [];

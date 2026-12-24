@@ -243,7 +243,7 @@ await api.getRoleAclChildren({
         { code: "Create", name: "新增", hasAcl: true,  type: 0, roleAclNode: null },
         { code: "Edit",   name: "编辑", hasAcl: false, type: 0, roleAclNode: null },
         // ... 可能还有自定义按钮
-        { code: "btnf1aee...", name: "订单关闭", hasAcl: false, type: 0, roleAclNode: null }
+        { code: "btn<...>", name: "<按钮 A>", hasAcl: false, type: 0, roleAclNode: null }
       ],
       actionsAllChecked: false,
       scopeType: 0,

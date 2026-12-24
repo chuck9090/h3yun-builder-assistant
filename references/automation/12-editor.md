@@ -74,6 +74,6 @@
 
 **关联表单字段取值（关键）**
 - 不要拼三跳长路径（`关联字段@1.字段` 会报 `ConvertToPropertyMappingSettingValue sourceField error`）。
-- 正确写法：`SourceField` 只写关联字段本身（如 `...@1.ProductionMaterialsId`），**目标属性放 `Extension.AssociationPropertyName`**，例如
-  `{ SourceField:"...@1.ProductionMaterialsId", SourceType:1, TargetField:"SpecificationModel", ValueSetType:1, Extension:{ AssociationPropertyName:"SpecificationModel" } }`。
+- 正确写法：`SourceField` 只写关联字段本身（如 `<关联字段>@1.<属性编码>`），**目标属性放 `Extension.AssociationPropertyName`**，例如
+  `{ SourceField:"<关联字段>@1.<属性编码>", SourceType:1, TargetField:"<目标字段编码>", ValueSetType:1, Extension:{ AssociationPropertyName:"<目标字段编码>" } }`。
 - 批量核查某字段是否所有规则都赋值：遍历所有应用，按 `TargetSchemaValue` 过滤写目标表单的动作，再在两个映射数组里找 `TargetField`。

@@ -272,7 +272,7 @@ console.log((cd.jsCode || '').length, (cd.behindCode || '').length);   // 与改
 | PowerShell 写入的中文文件名乱码 | 控制台代码页与文件编码不一致 | 改用 Python 脚本落盘（UTF-8 无 BOM） |
 | 接口加的子表字段在界面上不显示 | `ParentKey` 没指向子表编码，或行内超过 3 个字段 | 子表内字段的 `ParentKey` 必须等于子表编码；每个 `FormLayout` 容器最多 3 个字段 |
 | 删除关联填充映射后，接口回读已消失，但界面里映射又回来了 | 关联填充存了两份：`MappingControls`（JSON 对象）和 `MappingFill`（JSON 数组 `[{"Map":{...}}]`），**界面渲染读 `MappingFill`** | 两处必须同步改。只改 `MappingControls` 等于没改 |
-| 设计器打开正常表单却显示「未命名的表单」+ 临时编码（如 `D288359`） | 浏览器登错了租户 | 核对 `h3_token` payload 里的 `enginecode` 与目标租户是否一致；多浏览器实例时 `navigate` 必须显式传 `browser`，别依赖默认实例 |
+| 设计器打开正常表单却显示「未命名的表单」+ 临时编码（如 `DXXXXXX`） | 浏览器登错了租户 | 核对 `h3_token` payload 里的 `enginecode` 与目标租户是否一致；多浏览器实例时 `navigate` 必须显式传 `browser`，别依赖默认实例 |
 | 改了 `DisplayRule`，界面仍按旧条件隐藏/显示 | `DisplayRule` 有两处语义：`Rule` 为空表示"始终可见"，`OR TRUE` 之类恒真表达式虽等价但会掩盖真实意图 | 统一写空串表示可见；改完在设计器画布里确认控件确实露出 |
 | 数字字段 `DefaultValueRuleType: 2` 被误判成"有计算规则" | `2` 只是"由用户填默认值"，同表所有手工录入数字字段都是 `2` | 判断是否被公式锁定看 `ComputationRule.Rule` 是否为空，不看 `DefaultValueRuleType` |
 
