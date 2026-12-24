@@ -158,6 +158,11 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 18. **长时间浏览器操作要按次数做 checkpoint + compact（防止请求 `input` 超过 1000 个 item 报错）。** 计数口径：**自上次 compact（或会话开始）以来累计的工具调用次数**（浏览器/读/写/编辑/搜索/接口等所有工具调用都算，一个 assistant 回复里多个并行调用各计 1 次）。达到 **180 次**（预警线）时，必须在下一个安全节点执行「checkpoint → compact → 等待完成 → 读取恢复」：先写检查点到当前工作目录，再调用 `opencode api post /api/session/{当前 sessionID}/compact --data '{}'`（或 `/compact`），收到 `session.compaction.*` 完成事件/压缩摘要出现后再继续；**compact 后计数归零重新计**。不要依赖自动 compaction（1M 窗口下 token 用到约 36% 也只占约 400 item，但 compact 后约 350 次工具调用就会超 1000 item 上限而直接 400 报错）。详见 `references/ui-playbook/06-checkpoint-compact.md`。
 19. **改表单结构前先备份整张结构，并单独取出代码。** 动控件之前先用 `v1/formdesign/load` 把当前结构落盘（`designContent` 解析后的控件树），**并且**用 `POST /v1/codeeditor/loadcode {schemaCode, type:1}` 取一份前后端代码落盘——`formdesign/load` 不返回代码，代码在另一套接口里。改完回读确认其他字段未变、`loadcode` 返回的代码长度与内容未变。接口读写详见 `references/form-design/22-api-structure-backup.md`。
 20. **接口保存表单结构会清空前后端代码（已实测复现，最高优先级）。** `formdesign/save` 的请求体含 `jsCode` / `behindCode`，但 `formdesign/load` 不返回它们，从界面点`保存`时送的是空串 → 线上代码被替换成平台默认骨架（约 652 / 1,053 字符），业务逻辑全部丢失，而且设计器里看着像"还有代码"。**必须**：先 `loadcode` 取代码 → `formdesign/save` 时把代码原样放进 `jsCode`/`behindCode` → 保存后再 `loadcode` 回读比对。此外保存是整份覆盖，`parentCode`、`layout`、`nameSchema`、`controlSettings` 等也要原样带回；保存前必须重新 `load` 最新结构，保存后必须回读验证。
+21. **禁止用接口写流程（节点、连线、处理人、节点操作权限），流程设计只做只读。** 不调用 `SaveWorkflow` / `PublishWorkflow`（`/Console/WorkflowDesigner/OnAction`），也不调用任何其他流程保存接口。实测两次（2026-12-18 车间领料、2026-12-18 生产计划）：接口返回 `Successful: true`，但回读 `WorkflowTemplate.Activities` 变成 0，节点被静默清空；随后流程设计器点`保存`报「发布失败；未将对象引用设置到对象的实例」，接口和页面都写不回去，只能靠平台回滚或人工重建。
+   - 只读核对流程：可以用 `Init` 读取 `WorkflowTemplate` 的节点、连线、`PropertyPermissions`，用于判断必填/可见/可写。
+   - 需要改流程时：只给用户操作步骤，由人在流程设计器页面完成；AI 不代点保存、不调保存接口。
+   - 页面保存报「没有活动节点」「发布失败；未将对象引用设置到对象的实例」时，立即停止操作并报告，**不得改用接口重试**。
+
 
 ## 四、角色权限批量配置（专项流程）
 
@@ -314,7 +319,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 |---|---|
 | `references/00-source-index.md` | 218 篇官方原文索引（标题 / 链接 / 本地路径），核对原文时查 |
 | `references/form-design/00-index.md` | 表单设计：添加/选中/移动/删除控件、默认值、隐藏条件、公式、校验、表单属性、控件说明、表单前后端代码上线、结构接口读写（备份） |
-| `references/workflow-design/00-index.md` | 流程设计：流程开关、节点、流转、超时、会签、处理人、节点操作权限 |
+| `references/workflow-design/00-index.md` | 流程设计：流程开关、节点、流转、超时、会签、处理人、节点操作权限（**只读参考；禁止用接口写流程，见第三章第 21 条**） |
 | `references/form-settings/00-index.md` | 表单设置：字段权限、提交校验、导入规则、详情页、功能按钮、关联表单管理、外链 |
 | `references/print-template/00-index.md` | 打印模板：新建、打印设计、Excel 画布、富文本、子表循环、保存发布 |
 | `references/list-design/00-index.md` | 列表设计：筛选、分组筛选、工具栏、8 种视图、列顺序、限制、列表前后端代码上线 |
