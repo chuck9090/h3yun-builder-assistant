@@ -25,7 +25,7 @@
 | [17-ai-fields.md](17-ai-fields.md) | AI推荐字段 |
 | [18-limits.md](18-limits.md) | 限制速查 |
 | [19-gaps.md](19-gaps.md) | 资料缺口与落地建议 |
-| [20-formula-paste.md](20-formula-paste.md) | 公式弹窗整段粘贴（隐藏条件/数据范围/计算公式，跳过逐个点字段） |
+| [20-formula-paste.md](20-formula-paste.md) | 公式弹窗整段粘贴（隐藏条件/数据范围/计算公式，跳过逐个点字段）；含 Windows 系统剪贴板脚本 `set-fx-formula-clipboard.ps1` |
 | [21-code-online.md](21-code-online.md) | 表单前后端代码上线（浏览器操作：本地文件 → 代码页签 → 保存 → 回读，弹窗授权） |
 | [22-api-structure-backup.md](22-api-structure-backup.md) | 表单结构的接口读写（`formdesign/load`/`save` 管结构、`codeeditor/loadcode` 管代码；**保存漏带代码会清空前后端代码**；只需 `h3_token` + `engineCode`） |
 

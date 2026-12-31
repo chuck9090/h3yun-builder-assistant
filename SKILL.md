@@ -11,7 +11,8 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 
 - 应用、表单的搭建与调整（表单设计、流程设计、列表设计、表单设置、打印模板、自动化、仪表盘、应用管理与发布、组织机构与角色权限、插件与 AI 能力中心、高级数据源等后台配置）；
 - 按客户权限表批量配置角色权限、备份/核对/回滚线上权限（进入第四章后仍按 4.1 的触发门禁确认执行）；
-- 用浏览器把本地「氚云代码」目录里写好的表单/列表前后端代码上线（进入第五章后仍按 5.2 做写入授权弹窗）。
+- 用浏览器把本地「氚云代码」目录里写好的表单/列表前后端代码上线（进入第五章后仍按 5.2 做写入授权弹窗）；
+- 处理历史数据 / 批量修复历史数据（按第六章的临时数据处理表单 + OnLoad 执行流程）。
 
 **弹窗方式**：用交互式提问工具 `question` 弹出确认（如标题「是否使用氚云搭建技能」），选项 `使用此技能` / `不用，按普通对话回答`。未得到明确同意前，不打开氚云后台、不执行浏览器操作、不套用本技能流程。
 
@@ -124,6 +125,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | 改结构前备份整张表单结构、批量改控件属性、核对字段真实公式/隐藏条件 | `references/form-design/22-api-structure-backup.md`（只需 `h3_token` + `engineCode`） |
 | 把本地写好的列表前后端代码上线（浏览器操作，先弹窗授权） | 本文件第五章 + `references/list-design/16-code-online.md` |
 | 把本地写好的自定义列表页 Vue 模板上线（`.vue` 文件，走 `customViewSetting`） | `references/list-design/17-custom-list-page-online.md` |
+| 处理历史数据 / 批量修复历史数据（点名让技能处理历史数据） | 本文件第六章（临时数据处理表单 + OnLoad 执行 + 验证 + 注释停用）+ `references/history-fix/00-index.md` |
 | 部门/人员 | 系统管理 → 组织机构 |
 | 短信、电子签章、第三方连接、AI 能力 | 系统管理 → 插件管理 / AI 能力中心 |
 | 应用成员与发布 | 应用管理 |
@@ -162,7 +164,8 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
    - 只读核对流程：可以用 `Init` 读取 `WorkflowTemplate` 的节点、连线、`PropertyPermissions`，用于判断必填/可见/可写。
    - 需要改流程时：只给用户操作步骤，由人在流程设计器页面完成；AI 不代点保存、不调保存接口。
    - 页面保存报「没有活动节点」「发布失败；未将对象引用设置到对象的实例」时，立即停止操作并报告，**不得改用接口重试**。
-
+22. **配置自动化后必须打开自动化编辑器截图验证字段，不得只凭接口回读就汇报完成。** 自动化触发条件/字段赋值用接口写入时，字段名写法极易错（实测：子表字段写 `子表编码.字段` 报「变量名称不合法」，写裸字段名或挂错别名报「满足条件有字段被删除」）。正确做法：配完（无论界面还是接口）→ 打开 `表单设置 → 自动化`（或 `/nx/application/{appCode}?page=automation`）→ 编辑对应规则 → 逐条展开触发条件与执行动作，**截图确认界面上条件字段/赋值字段正常显示、没有「该字段已被删除」提示** → 保存后回读；有测试单据时按客户授权实际触发一次，核对落库/流水结果。没有截图验证不得说「配置完成」。
+23. **日期控件的显示格式必须核对为「年-月-日」，内部 `DateTimeMode` 用小写 `yyyy-mm-dd`。** 用接口/脚本新增日期控件时，禁止写 `yyyy-MM-dd`（大写 `MM`）——保存后设计器控件属性「格式」会显示成英文格式串而不是中文「年-月-日」，表单页面日期显示异常。对照：年-月-日=`yyyy-mm-dd`、年-月=`yyyy-mm`、年-月-日 时:分=`yyyy-mm-dd hh:mm`、时:分=`hh:mm`。加完日期控件保存后，必须打开该控件属性（或回读 `DateTimeMode`）截图确认「格式」显示为「年-月-日」；发现大写一律改回小写。详见 `references/form-design/12-controls-basic.md` 3.8。
 
 ## 四、角色权限批量配置（专项流程）
 
@@ -313,7 +316,75 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | **自定义列表页 Vue 模板上线**（`customViewSetting` 结构、PC/手机端两套、大文件送进页面、运行验证） | `references/list-design/17-custom-list-page-online.md` |
 | 表单结构的接口读写（备份、批量改属性、读字段真实定义；两个请求头即可调用） | `references/form-design/22-api-structure-backup.md` |
 
-## 六、参考文档（按需加载，不要一次全读）
+## 六、历史数据处理（专项流程，浏览器操作）
+
+**触发**：用户要「处理历史数据」「修复一批历史数据」「批量改某批数据」，或直接点名让本技能处理历史数据。典型场景：按 Excel 清单批量修复字段、更新/删除/新建历史业务对象。
+
+**核心方法：搭一个临时「数据处理」表单，把处理代码写进表单后端 OnLoad，通过列表「新增」触发执行；执行成功后把执行代码注释停用。** 不用控制台、不直接调写库接口。
+
+### 6.1 前置确认（阻塞）
+
+1. **核对处理范围**：先用只读 SQL / 页面查询把目标记录查出来，列给用户确认「将处理 N 条：旧值 → 新值 / 删除 N 条 / 新建 N 条」，并留存受影响记录的 `ObjectId` + 关键字段作为回滚依据。
+2. **询问执行方式（必问，用 `question`）**：
+   - `SQL`：直接对 `i_表单编码` 表执行 `UPDATE / INSERT / DELETE`（`SqlHelper.Execute(engine.Query, sql)`）。快、适合批量字段修复；**绕过业务规则、事件、操作日志**，只用于一次性历史数据处理，必须限定精确条件且可回滚。
+   - `业务对象`：用 `H3.DataModel.BizObject` 的 `Create()` / `Update()` / `Remove()`。走业务规则与事件、有日志；速度慢、字段编码多。默认更安全。
+3. **备份/回滚**：处理前把受影响记录的 `ObjectId` + 关键字段旧值查出来留档；不能回滚时先向用户说明。
+4. 明确告知影响（改了哪张表/字段、多少条、是否影响报表口径），取得用户明确同意后再动手。
+
+### 6.2 五步流程
+
+1. **新增数据处理表单**：应用首页 → 左侧「搜索表单」旁 `+` → `表单` → `新建空白表单`；设置表单名称（如「XXX数据处理」），添加至少一个「处理说明」单行文本字段并设为数据标题，保存并记录表单编码（保存后 URL 中的 `schemaCode`）。
+2. **写代码到表单后端 OnLoad 并保存**：设计器 → `表单设计` → `后端代码`，在 `OnLoad` 里写处理代码（SQL 或业务对象，按 6.1 选择），点右上角`保存`；用 `POST /v1/codeeditor/loadcode {schemaCode, type:1}` 回读确认 `behindCode` 已保存。
+3. **点击列表「新增」触发**：回到该表单列表页（`/nx/application/{appCode}/{schemaCode}`），点工具栏`新增`，打开表单即触发 OnLoad 执行；**不要填写/提交**，避免产生业务数据；执行后按 `Escape` 退出（提示“确定退出编辑？”选`确定`）。
+4. **检查是否处理成功**：用 `query_sql` 回读目标表：受影响条数、目标字段值、总记录数/金额前后对比；涉及报表的再按报表口径汇总 SQL 核对。**不能只看页面提示**。
+5. **收尾**：
+   - **成功**：给后端代码加注释（写明什么时候用、更新/创建/删除了什么、原因、影响范围、如何再次执行），把执行语句注释掉，保存并回读确认；临时表单保留或按用户要求删除（删除前确认）。
+   - **失败**：保留现场，用 `query_sql`/后端日志排查；把失败原因、影响范围、已执行/未执行情况告知用户；不盲目重复执行。必要时先按备份回滚，再修代码重试。
+
+### 6.3 代码要求（OnLoad 必须满足）
+
+- **幂等**：重复执行结果一致；`WHERE` 带 ObjectId 清单/状态/旧值条件（如 `AND (字段编码 IS NULL OR 字段编码 = '')`），避免覆盖已维护数据。
+- **精确**：只用查询确认过的 ObjectId 或唯一业务条件，禁止无条件 `UPDATE/DELETE`。
+- **小批量**：一次处理的记录数可控；数据量大时分批，避免超时。
+- **可观测**：处理前后用 `query_sql` 对账；SQL 版本把 `string sql` 保留在代码里，只注释 `SqlHelper.Execute` 一行，便于以后查阅/重跑。
+- **符合平台语法**：.NET Framework 4.6.2 兼容；控制流大括号换行；SQL 字符串单行拼接；外键 Id 先查不要猜。
+
+### 6.4 注释停用模板
+
+```csharp
+/*
+ * 【一次性数据处理，已执行完成，执行语句已注释停用】
+ * 什么时候用：YYYY-MM-DD 一次性执行，用于修复/更新/删除 …（目标表单、数据范围）。
+ * 更新什么：…（表/字段/记录数/旧值→新值）。
+ * 为什么要改：…（业务原因、对报表/流程的影响）。
+ * 触发方式：列表点「新增」打开本表单时由 OnLoad 执行；现已注释，不再执行。
+ * 如何再次执行：取消下面执行语句的注释并保存后，再点「新增」。
+ */
+protected override void OnLoad(H3.SmartForm.LoadSmartFormResponse response)
+{
+    base.OnLoad(response);
+    string sql = "…";
+    // SqlHelper.Execute(this.Request.Engine.Query, sql);
+}
+```
+
+### 6.5 安全红线
+
+- 未确认处理范围、未备份、未取得用户同意，不得执行写操作。
+- 只处理用户指定范围；不顺手改其他数据、不改表结构、不做 DDL。
+- 执行成功后必须注释停用代码；临时表单长期保留时也不能留着可执行的 OnLoad（防止误触重复处理）。
+- 处理结果必须用数据库回读验证；不要以“页面没报错”当作成功。
+
+### 6.6 按需加载
+
+| 需要什么 | 读哪个 |
+|---|---|
+| 能力地图、文件索引、执行顺序 | `references/history-fix/00-index.md` |
+| 前置确认、五步流程、SQL/业务对象代码模板、注释停用模板、踩坑 | `references/history-fix/01-history-fix.md` |
+| 后端 C# 语法 / BizObject 读写 / 异常规范 | `h3yun-dev-assistant` 技能的 `BACKEND_GUIDELINES.md` |
+| SQL 查询规范 | `h3yun-dev-assistant` 技能的 `SQL_GUIDELINES.md` |
+
+## 七、参考文档（按需加载，不要一次全读）
 
 | 文件 | 内容 |
 |---|---|
@@ -328,12 +399,13 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 | `references/app-management/00-index.md` | 应用管理：应用配置、应用发布 |
 | `references/org-permission/00-index.md` | 组织机构、角色权限、数据权限、字段/按钮权限 |
 | `references/permission-batch/00-index.md` | 角色权限批量配置（配合本文件第四章） |
+| `references/history-fix/00-index.md` | 历史数据处理索引（临时数据处理表单 + OnLoad 执行 + 验证 + 注释停用；细节在 `01-history-fix.md`） |
 | `references/system/00-index.md` | 系统管理、插件、AI 能力中心、高级数据源 |
 | `references/basics/00-index.md` | 术语、登录、工作台、日常使用、批量导入 |
 | `references/recipes/00-index.md` | 函数速查与典型场景配方 |
 | `references/ui-playbook/00-index.md` | 后台页面结构、常见坑、验证清单、页面截图（自适应裁剪与长图） |
 
-## 七、高频函数速查（完整版见 `references/recipes/01-functions.md`）
+## 八、高频函数速查（完整版见 `references/recipes/01-functions.md`）
 
 写法要点：函数名全大写；字符串用英文双引号；比较用 `==` `!=` `>=` `<=`；多条件用 `AND` / `OR`；数值空值先 `ISNULL(字段)` 兜底；子表字段写 `子表.字段`。
 
@@ -354,7 +426,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 
 > 隐藏规则的语义是「满足条件时隐藏」。要"某值才显示"，条件要写反（`!=`）。
 
-## 八、文档缺口与以实操为准的部分
+## 九、文档缺口与以实操为准的部分
 
 官方文档在以下方面描述不足，遇到时以 `references/ui-playbook/` 的实战结论为准，并在动手前用页面回读确认：
 
@@ -374,7 +446,7 @@ description: 氚云搭建技能（h3yun-builder-assistant，氚云后台配置�
 14. **HTTPS 页面不能直接 `fetch` 本地 `http://127.0.0.1`**：会被浏览器的 Private Network Access 拦截（报 `Failed to fetch`）。要么本地服务在 `OPTIONS` 预检返回 `Access-Control-Allow-Private-Network: true`，要么干脆别中转——用脚本带上述两个请求头直接调远端接口，把结果写文件。同理，页面里用 `a[download]` 程序触发下载也常被静默拦截，不要依赖它落盘。
 15. **自定义列表页 Vue 模板不在代码页签，而在 `customViewSetting`**：`view/designer/load` 的 `ReturnData` 里，`isMain: true` 的视图 `behindCode` 是「后端代码」页签内容；`isMain: false` 那条视图的 `customViewSetting` 才是自定义列表页，它是字符串化 JSON，按 `type: 1`（电脑端）/ `type: 2`（手机端）各存一套**内容不同**的模板。改哪端只替换哪端 `template`，另一端必须原样保留并回读核对长度。HTTPS 页面下不能 `fetch` 本地 HTTP 服务送文件，改用注入 `<input type="file">` + `browse.upload`。详见 `references/list-design/17-custom-list-page-online.md`。
 
-## 九、输出要求
+## 十、输出要求
 
 - 回答"在哪配"时，给出**完整路径**（例如：表单设置 → 字段权限 → 查看编辑数据权限 → 编辑），不要只给末级名称。
 - 回答"怎么配"时，用编号步骤 + 关键设置项表格 + 注意事项。

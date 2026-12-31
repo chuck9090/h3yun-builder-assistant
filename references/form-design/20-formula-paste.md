@@ -102,6 +102,52 @@ document.removeEventListener('copy', handler, true);
 
 失败时退回 `navigator.clipboard.write([new ClipboardItem({ 'text/fx-formula': new Blob([payload]) })])`。若只有纯文本可用，则需要先采集一份氚云原生模板，把其中的公式原文替换成新公式、保留 JSON 转义，再写回——单靠 `text/plain` 的 `{字段}` 一定不生效。
 
+## 操作：Windows 系统剪贴板直接写入（Win32，人工粘贴场景）
+
+> 2026-12-30 实测：Windows + Chrome，写入后可在公式弹窗 `Ctrl+V` 正常渲染字段 chip。
+
+无法在页面内派发 `paste`（例如 AI 不直接控制浏览器、只需把公式放进系统剪贴板交给人工 `Ctrl+V`）时，可用 PowerShell 直接写 Chromium 的剪贴板格式。优先仍用上面的页面内派发方案；本节只解决系统剪贴板。
+
+### 必须保留来源格式
+
+除 `Chromium Web Custom MIME Data Format` 外，剪贴板还必须同时保留 `Chromium internal source RFH token` 和 `Chromium internal source URL`，且这两个格式要来自**目标设计器页面**。做法：先在目标表单的任意公式弹窗里复制一次现有公式（`Ctrl+C`），再运行脚本；否则浏览器粘贴时不识别公式数据。
+
+`Chromium Web Custom MIME Data Format` 是 Pickle，结构固定：
+
+| 段 | 内容 |
+|---|---|
+| `uint32` | payload 总长度（整个 Pickle 字节数 − 4） |
+| `uint32` | 条目数，固定 `1` |
+| `uint32` | MIME 名字符数（`text/fx-formula` 为 `15`） |
+| UTF-16LE | `text/fx-formula` + `\0` |
+| `uint32` | JSON 字符数（字符数，不是字节数） |
+| UTF-16LE | `{"copyText":"...","editorMark":"field-wEsbLBvP"}` |
+
+`copyText` 的字段标签、`editorMark` 按前文：字段写成 `<field-wEsbLBvP>字段编码</field-wEsbLBvP>`，子表字段写 `<field-wEsbLBvP>子表schemaCode.字段编码</field-wEsbLBvP>`，字符串常量中的双引号做 JSON 转义；`editorMark` 仍统一用 `field-wEsbLBvP`。
+
+### 脚本
+
+附件：[set-fx-formula-clipboard.ps1](set-fx-formula-clipboard.ps1)（同目录，Windows PowerShell 7 STA）。
+
+```powershell
+# 1. 先在设计器公式弹窗里复制一次现有公式，取得来源格式
+# 2. 写入公式（用 {字段编码} / {子表schemaCode.字段编码} 占位）
+pwsh -STA -File references/form-design/set-fx-formula-clipboard.ps1 -Formula 'IF({F0000001}=="甲",1,0)'
+# 公式较长或从文件读取
+pwsh -STA -File references/form-design/set-fx-formula-clipboard.ps1 -FormulaFile C:\temp\formula.txt
+# 只查看当前剪贴板是否具备公式来源格式
+pwsh -STA -File references/form-design/set-fx-formula-clipboard.ps1 -Info
+# 3. 到目标公式弹窗 Ctrl+V，再按下方回读验证
+```
+
+要点：
+
+- 系统剪贴板一次只能放一条公式，多条公式逐个写入、逐个粘贴；
+- 脚本只写本机剪贴板，不修改线上配置；
+- 若 `Ctrl+V` 无反应或粘贴成纯文本，说明缺少来源格式或来源页面不是当前设计器，回到目标设计器重新复制一次现有公式再重跑；
+- 仅支持 Windows + Chromium 内核浏览器（Chrome/Edge），且 PowerShell 必须为 STA 线程；
+- 页面内能派发粘贴事件时不要用本节，直接派发更简单，也不依赖系统剪贴板。
+
 ## 回读验证（A 级，必做）
 
 ```js

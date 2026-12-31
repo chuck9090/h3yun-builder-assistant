@@ -19,6 +19,7 @@ references/
   app-management/             应用配置与应用发布
   org-permission/             组织机构、角色权限、数据权限、字段/按钮权限
   permission-batch/           角色权限批量配置（API / 模型 / 坑位 / 模板）
+  history-fix/                历史数据处理（临时数据处理表单 + OnLoad 执行 SQL/业务对象、验证、注释停用）
   system/                     系统管理、插件、AI 能力中心、高级数据源
   basics/                     术语、登录、工作台、日常使用、批量导入
   recipes/                    函数速查与典型场景配方
@@ -40,7 +41,7 @@ references/
 `references/` 是官方文档提炼后的成品，仓库不包含抓取工具，更新时按下面流程手动维护：
 
 1. 直接打开 https://help.h3yun.com 对应原文，以页面当前文字为准；
-2. 只改受影响的操作文件，并同步该页面 `00-index.md` 的文件索引与 `SKILL.md` 第六章参考文档表；
+2. 只改受影响的操作文件，并同步该页面 `00-index.md` 的文件索引与 `SKILL.md` 第七章参考文档表；
 3. 官方文字与现场界面冲突时以现场界面为准，并在文件内注明实测日期；
 4. 改完按 `references/ui-playbook/03-verification.md` 做 A 级回读验证。
 
@@ -81,6 +82,7 @@ git push origin v1.0.0
 - 问"怎么配/动手配"：页面 `00-index.md` → 具体操作文件；浏览器操作细节读 `ui-playbook/`，改完回读验证。
 - 要截列表页 / 表单详情页截图（自动适配窗口大小与分辨率、去掉左侧表单清单、长表单全展开）：读 `ui-playbook/05-screenshot.md`，按视口实时测量 clip，截完还原视口并关闭临时 tab。
 - 问"按权限表批量配权限/核对线上权限"：先按 `SKILL.md` 第四章的触发门禁询问用户，确认后执行 9 步流程；API、坑位、模板读 `permission-batch/`。
+- 要处理历史数据 / 批量修复历史数据：按 `SKILL.md` 第六章，临时新建数据处理表单 → OnLoad 写 SQL 或业务对象处理代码（先询问用户选哪种）→ 列表点「新增」触发 → SQL 回读验证 → 成功后加注释并注释执行语句再保存；细节读 `history-fix/`。
 - 写代码（C#/JS）不要用本技能，用 `h3yun-dev-assistant`；写好并落在本地「氚云代码」目录后，用本技能上线。
 - 把本地写好的表单/列表前后端代码上线：按 `SKILL.md` 第五章（浏览器操作），先读取线上基线并弹窗授权；编辑器方式先刷新页面再把完整原文粘贴到 `前端代码`/`后端代码` 页签并保存，接口方式先重新 `load` 最新表单/列表结构、嵌入代码再请求保存（两种方式都防止覆盖其他页面的设计改动），最后刷新/重新 `load` 回读；表单/列表操作分别读 `form-design/21-code-online.md`、`list-design/16-code-online.md`。本技能不调用官方 MCP `h3yundev`（那是另一套实现方案）。
 - 改表单结构前要备份、或要批量改控件属性/读字段真实公式与隐藏条件：用接口 `formdesign/load` / `formdesign/save`，**只需 `h3_token` + `engineCode` 两个请求头**（另加 `Referer`），不必逐个点界面。**注意保存会清空代码**：必须先用 `POST /v1/codeeditor/loadcode {schemaCode,type:1}` 取出 `jsCode`/`behindCode`，保存时原样带回，保存后回读比对；`formdesign/load` 本身不返回代码。详见 `form-design/22-api-structure-backup.md`。
